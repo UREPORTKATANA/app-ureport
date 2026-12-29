@@ -93,19 +93,6 @@
   <section><p class="message" id="total"></p></section>
 
   <section>
-    <h2>Publier une annonce</h2>
-    <p>Connecte-toi d'abord plus bas, dans « Demandes d'adhésion ». Une annonce est publique : pas de numéros ni d'informations privées.</p>
-    <form id="publier" style="padding:0">
-      <label for="titreAnnonce">Titre</label>
-      <input type="text" id="titreAnnonce" minlength="2" maxlength="100" required>
-      <label for="texteAnnonce">Texte</label>
-      <textarea id="texteAnnonce" rows="5" minlength="2" maxlength="2000" required></textarea>
-      <button type="submit">Publier</button>
-      <p class="message" id="messageAnnonce"></p>
-    </form>
-  </section>
-
-  <section>
     <h2>Demandes d'adhésion</h2>
     <form id="connexion" style="padding:0">
       <label for="email">E-mail du responsable</label>
@@ -117,6 +104,19 @@
     <button type="button" id="actualiser" hidden>Actualiser les demandes</button>
     <p class="message" id="messageDemandes"></p>
     <div id="demandes"></div>
+  </section>
+
+  <section>
+    <h2>Publier une annonce</h2>
+    <p>Connecte-toi d'abord plus haut, dans « Demandes d'adhésion ». Une annonce est publique : pas de numéros ni d'informations privées.</p>
+    <form id="publier" style="padding:0">
+      <label for="titreAnnonce">Titre</label>
+      <input type="text" id="titreAnnonce" minlength="2" maxlength="100" required>
+      <label for="texteAnnonce">Texte</label>
+      <textarea id="texteAnnonce" rows="5" minlength="2" maxlength="2000" required></textarea>
+      <button type="submit">Publier</button>
+      <p class="message" id="messageAnnonce"></p>
+    </form>
   </section>
 
   <form id="formulaire">
