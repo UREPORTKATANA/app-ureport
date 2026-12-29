@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U-REPORT KATANA</title>
+<link rel="manifest" href="manifest.json">
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+<style>
+  body { margin: 0; font-family: sans-serif; background: #f2f4f7; color: #333; }
+  h1 { margin: 0; padding: 20px; background: #0077c8; color: white; text-align: center; }
+  section, form { padding: 10px 20px; }
+  label { display: block; margin-top: 12px; font-weight: bold; }
+  input, select, button, textarea { box-sizing: border-box; width: 100%; padding: 12px; margin-top: 6px; font-size: 16px; }
+  button { background: #0077c8; color: white; border: none; border-radius: 8px; }
+  .carte, #rapport { background: white; border-left: 5px solid #0077c8; border-radius: 8px; padding: 15px; margin-top: 10px; white-space: pre-line; }
+  .message { font-weight: bold; }
+  [hidden] { display: none !important; }
+  #splash { position: fixed; inset: 0; background: white; display: flex; align-items: center; justify-content: center; }
+  #splash img { width: 80%; max-width: 360px; }
+  #accueil { background: white; padding: 20px; line-height: 1.5; }
+  #accueil img { display: block; width: 55%; max-width: 220px; margin: 0 auto; }
+  #accueil h2 { color: #0077c8; font-size: 18px; margin-top: 24px; }
+  .case { display: flex; gap: 10px; align-items: flex-start; font-weight: normal; }
+  .case input { width: 22px; height: 22px; flex: none; }
+  #adhesion { padding: 0; }
+  #adhesion button { margin-top: 12px; }
+  .refuser { background: #b3261e; }
+  .bientot { background: #fff4d6; padding: 12px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div id="splash"><img src="logo.png" alt="U-Report Katana"></div>
+
+<div id="accueil" hidden>
+  <img src="logo.png" alt="U-Report Katana">
+  <h2>ANNONCES ET PROGRAMME</h2>
+  <div id="annonces"></div>
+  <h2>BIENVENUE CHEZ U-REPORT KATANA !</h2>
+  <p>Cher ami, chère amie, merci d'avoir ouvert notre application. Que tu sois déjà membre ou que tu nous découvres, tu es à ta place ici. Ta voix compte, tes idées comptent, et ton engagement peut changer des choses autour de toi.</p>
+  <h2>QUI SOMMES-NOUS ?</h2>
+  <p>U-Report Katana est une communauté de jeunes engagés, à Katana, dans le territoire de Kabare, au Sud-Kivu, en République démocratique du Congo. Nous nous inscrivons dans U-Report, la plateforme de participation des jeunes créée par l'UNICEF, qui leur permet de donner leur avis et d'agir dans leur communauté.</p>
+  <h2>NOTRE MISSION</h2>
+  <p>Informer, mobiliser et donner la parole aux jeunes. Une information juste peut protéger une famille. Une rumeur peut la mettre en danger. C'est pourquoi nous allons vers la population, nous écoutons, nous expliquons et nous encourageons chacun à vérifier avant de partager.</p>
+  <h2>CE QUE NOUS FAISONS</h2>
+  <ul><li><b>Santé :</b> sensibilisation contre le choléra, Ebola et la poliomyélite, et mobilisation pour la vaccination.</li><li><b>Protection :</b> prévention de l'exploitation et des abus sexuels (PSEA).</li><li><b>Mobilisation des jeunes :</b> rencontres, échanges et actions sur le terrain.</li><li><b>Lutte contre la désinformation :</b> partage d'informations fiables, surtout sur la santé.</li><li><b>Partenariats :</b> nous collaborons avec l'UNICEF et la REMeD.</li></ul>
+  <h2>NOS VALEURS</h2>
+  <ul><li><b>Respect :</b> chaque personne mérite d'être écoutée.</li><li><b>Solidarité :</b> ensemble, nous allons plus loin.</li><li><b>Vérité :</b> nous ne partageons que des informations vérifiées.</li><li><b>Inclusion :</b> filles et garçons ont leur place.</li><li><b>Confidentialité :</b> les données de nos membres sont protégées.</li><li><b>Engagement :</b> chacun agit selon ses capacités.</li></ul>
+  <h2>DANS L'APPLICATION</h2>
+  <p>Tu trouveras la présentation de notre communauté, nos séances, nos activités, nos photos et nos vidéos. Les annonces et le programme sont visibles par tous.</p>
+  <p class="bientot">Bientôt disponible : les photos et les vidéos.</p>
+  <h2>POURQUOI NOUS REJOINDRE ?</h2>
+  <p>Pour participer aux sensibilisations, apprendre à prendre la parole, rencontrer d'autres jeunes, proposer des idées et servir ta communauté. Tu n'as pas besoin de tout savoir pour commencer. La volonté d'apprendre suffit.</p>
+  <h2>COMMENT NOUS REJOINDRE ?</h2>
+  <p><b>Étape 1 : deviens U-Reporter.</b> Écris <b>GO</b> et envoie-le par SMS au <b>101</b>, puis réponds aux questions que tu reçois.</p>
+  <p><b>Étape 2 : rejoins U-Report Katana.</b> Reviens dans l'application et remplis le formulaire de la communauté.</p>
+  <p><b>Étape 3 : attends la validation.</b> La coordination examinera ta demande. Les moins de 18 ans ont besoin de l'accord d'un parent ou tuteur.</p>
+  <h2>TA SÉCURITÉ</h2>
+  <p>Ne donne ton mot de passe à personne. Si quelque chose te met mal à l'aise, ou si tu es témoin d'un abus, parles-en à une personne de confiance ou à la coordination. Tu seras écouté avec respect.</p>
+  <h2>NOTRE ENGAGEMENT ENVERS TOI</h2>
+  <p>Tes informations personnelles ne seront pas rendues publiques et ne serviront qu'à la vie de la communauté. Tu peux demander à les corriger ou à les supprimer.</p>
+  <h2>ENSEMBLE, FAISONS ENTENDRE NOTRE VOIX !</h2>
+  <p>Chaque geste compte. Bienvenue dans la famille <b>U-Report Katana</b> ! 💙</p>
+  <h2 id="titreAdhesion">DEMANDE D'ADHÉSION</h2>
+  <p>Remplis ce formulaire (Internet nécessaire). La coordination examinera ta demande. Tu peux aussi l'utiliser pour inscrire quelqu'un qui est d'accord.</p>
+  <form id="adhesion">
+    <label for="aNom">Nom complet</label>
+    <input type="text" id="aNom" minlength="2" maxlength="100" required>
+    <label for="aTelephone">Numéro de téléphone</label>
+    <input type="tel" id="aTelephone" required>
+    <label for="aVillage">Village</label>
+    <input type="text" id="aVillage" minlength="2" maxlength="100" required>
+    <label class="case"><input type="checkbox" id="aAccord" required>
+      <span>La personne inscrite accepte que la coordination garde ces informations. Si elle a moins de 18 ans, un parent ou tuteur est d'accord.</span></label>
+    <button type="submit" id="aEnvoyer">Envoyer ma demande</button>
+    <p class="message" id="aMessage"></p>
+  </form>
+  <button type="button" id="continuer">Espace coordination</button>
+</div>
+
+<div id="gestion" hidden>
+<h1>U-REPORT KATANA</h1>
+<section><button type="button" id="retour">Retour à l'accueil</button></section>
+
+<form id="ecranPin">
+  <label for="pin" id="titrePin">Code PIN</label>
+  <input type="password" id="pin" inputmode="numeric" minlength="4" required>
+  <button type="submit">Ouvrir</button>
+  <p class="message" id="messagePin"></p>
+</form>
+
+<div id="application" hidden>
+  <section><p class="message" id="total"></p></section>
+
+  <section>
+    <h2>Demandes d'adhésion</h2>
+    <form id="connexion" style="padding:0">
+      <label for="email">E-mail du responsable</label>
+      <input type="email" id="email" required>
+      <label for="motDePasse">Mot de passe Supabase</label>
+      <input type="password" id="motDePasse" required>
+      <button type="submit">Voir les demandes</button>
+    </form>
+    <button type="button" id="actualiser" hidden>Actualiser les demandes</button>
+    <p class="message" id="messageDemandes"></p>
+    <div id="demandes"></div>
+  </section>
+
+  <section>
+    <h2>Publier une annonce</h2>
+    <p>Connecte-toi d'abord plus haut, dans « Demandes d'adhésion ». Une annonce est publique : pas de numéros ni d'informations privées.</p>
+    <form id="publier" style="padding:0">
+      <label for="titreAnnonce">Titre</label>
+      <input type="text" id="titreAnnonce" minlength="2" maxlength="100" required>
+      <label for="texteAnnonce">Texte</label>
+      <textarea id="texteAnnonce" rows="5" minlength="2" maxlength="2000" required></textarea>
+      <button type="submit">Publier</button>
+      <p class="message" id="messageAnnonce"></p>
+    </form>
+  </section>
+
+  <form id="formulaire">
+    <label for="nom">Nom complet</label>
+    <input type="text" id="nom" required>
+    <label for="telephone">Numéro de téléphone</label>
+    <input type="tel" id="telephone" required>
+    <label for="village">Village</label>
+    <input type="text" id="village" required>
+    <label for="fonction">Fonction dans la communauté</label>
+    <input type="text" id="fonction" required>
+    <label for="date">Date d'inscription</label>
+    <input type="date" id="date" required>
+    <label for="statut">Statut</label>
+    <select id="statut"><option>Actif</option><option>Inactif</option></select>
+    <button type="submit" id="bouton">Enregistrer</button>
+    <p class="message" id="message"></p>
+  </form>
+
+  <section>
+    <h2>Liste des membres</h2>
+    <input type="search" id="recherche" placeholder="Nom ou identifiant">
+    <div id="liste"></div>
+  </section>
+
+  <section>
+    <h2>Rapport</h2>
+    <button type="button" id="boutonRapport">Produire le rapport</button>
+    <div id="rapport"></div>
+  </section>
+
+  <section>
+    <h2>Sauvegarde</h2>
+    <button type="button" id="sauvegarder">Créer la sauvegarde</button>
+    <textarea id="texte" rows="5" placeholder="La sauvegarde apparaît ici"></textarea>
+    <button type="button" id="restaurer">Restaurer depuis ce texte</button>
+    <p class="message" id="messageSauvegarde"></p>
+  </section>
+</div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const champs = ["nom", "telephone", "village", "fonction", "date", "statut"];
+  let membres = JSON.parse(localStorage.getItem("membresUReport")) || [];
+  let idEnModification = null;
+  let restaurationConfirmee = false;
+
+  // Logo pendant 2,5 secondes, puis la page de bienvenue
+  setTimeout(() => { $("splash").hidden = true; $("accueil").hidden = false; }, 2500);
+  $("continuer").addEventListener("click", () => {
+    $("accueil").hidden = true;
+    $("gestion").hidden = false;
+    window.scrollTo(0, 0);
+  });
+
+  $("retour").addEventListener("click", () => {
+    $("gestion").hidden = true;
+    $("accueil").hidden = false;
+    window.scrollTo(0, 0);
+  });
+
+  // Code PIN
+  if (!localStorage.getItem("pinUReport")) {
+    $("titrePin").textContent = "Crée un code PIN (4 chiffres ou plus)";
+  }
+  $("ecranPin").addEventListener("submit", e => {
+    e.preventDefault();
+    const pin = $("pin").value;
+    if (!localStorage.getItem("pinUReport")) localStorage.setItem("pinUReport", pin);
+    if (pin !== localStorage.getItem("pinUReport")) {
+      $("messagePin").textContent = "Code incorrect.";
+      return;
+    }
+    $("ecranPin").hidden = true;
+    $("application").hidden = false;
+  });
+
+  function garder() {
+    localStorage.setItem("membresUReport", JSON.stringify(membres));
+  }
+
+  function afficher() {
+    $("total").textContent = "Nombre total de membres : " + membres.length;
+    const cherche = $("recherche").value.toLowerCase().trim();
+    const resultats = membres.filter(m =>
+      m.nom.toLowerCase().includes(cherche) || m.id.toLowerCase().includes(cherche));
+    $("liste").textContent = resultats.length ? "" : "Aucun membre trouvé.";
+    resultats.forEach(m => {
+      const carte = document.createElement("div");
+      carte.className = "carte";
+      carte.textContent = m.id + " : " + m.nom + "\nTéléphone : " + m.telephone +
+        "\nVillage : " + m.village + "\nFonction : " + m.fonction +
+        "\nDate d'inscription : " + m.date + "\nStatut : " + m.statut;
+      const b = document.createElement("button");
+      b.textContent = "Modifier";
+      b.addEventListener("click", () => {
+        champs.forEach(c => $(c).value = m[c]);
+        idEnModification = m.id;
+        $("bouton").textContent = "Enregistrer les modifications";
+        $("formulaire").scrollIntoView();
+      });
+      carte.appendChild(b);
+      $("liste").appendChild(carte);
+    });
+  }
+
+  $("formulaire").addEventListener("submit", e => {
+    e.preventDefault();
+    const dernier = Math.max(0, ...membres.map(m => Number(m.id.slice(3))));
+    const membre = { id: idEnModification || "UK-" + String(dernier + 1).padStart(4, "0") };
+    champs.forEach(c => membre[c] = $(c).value);
+    if (idEnModification) {
+      membres = membres.map(m => m.id === idEnModification ? membre : m);
+    } else {
+      membres.push(membre);
+    }
+    garder();
+    $("message").textContent = membre.nom + " enregistré (" + membre.id + ")";
+    idEnModification = null;
+    $("bouton").textContent = "Enregistrer";
+    $("formulaire").reset();
+    afficher();
+  });
+
+  $("recherche").addEventListener("input", afficher);
+
+  // Rapport
+  function compter(champ) {
+    const totaux = {};
+    membres.forEach(m => {
+      const cle = m[champ].trim().toLowerCase();
+      totaux[cle] = (totaux[cle] || 0) + 1;
+    });
+    return Object.entries(totaux).map(([cle, n]) => "- " + cle + " : " + n).join("\n");
+  }
+  $("boutonRapport").addEventListener("click", () => {
+    $("rapport").textContent = "RAPPORT U-REPORT KATANA\nDate : " +
+      new Date().toLocaleDateString("fr-FR") + "\nTotal : " + membres.length +
+      "\n\nPar statut :\n" + compter("statut") +
+      "\n\nPar village :\n" + compter("village") +
+      "\n\nPar fonction :\n" + compter("fonction");
+  });
+
+  // Sauvegarde
+  $("sauvegarder").addEventListener("click", () => {
+    $("texte").value = JSON.stringify(membres);
+    $("texte").select();
+    $("messageSauvegarde").textContent = "Copie ce texte et garde-le dans un endroit privé.";
+  });
+  $("restaurer").addEventListener("click", () => {
+    try {
+      const donnees = JSON.parse($("texte").value);
+      const valide = Array.isArray(donnees) && donnees.every(m =>
+        ["id", ...champs].every(c => typeof m[c] === "string"));
+      if (!valide) throw new Error();
+      if (!restaurationConfirmee) {
+        restaurationConfirmee = true;
+        $("messageSauvegarde").textContent = "La liste actuelle sera remplacée. Appuie encore pour confirmer.";
+        return;
+      }
+      membres = donnees;
+      garder();
+      afficher();
+      restaurationConfirmee = false;
+      $("messageSauvegarde").textContent = "Restauration terminée.";
+    } catch (erreur) {
+      $("messageSauvegarde").textContent = "Texte de sauvegarde incorrect.";
+    }
+  });
+
+  afficher();
+
+  // ---- Demandes en ligne (Supabase) ----
+  const SERVEUR = "https://tzuhakkreoyzspvohcot.supabase.co";
+  const CLE = "sb_publishable_fGr42Z8nsKovPuK5901cOQ_n0kG0QIz"; // clé publique
+  let jeton = null; // gardé seulement tant que l'application est ouverte
+
+  function appel(chemin, methode, corps) {
+    const entetes = { apikey: CLE, "Content-Type": "application/json", Prefer: "return=minimal" };
+    if (jeton) entetes.Authorization = "Bearer " + jeton;
+    return fetch(SERVEUR + chemin, { method: methode, headers: entetes, body: corps && JSON.stringify(corps) });
+  }
+
+  // Tout le monde : envoyer une demande
+  $("adhesion").addEventListener("submit", async e => {
+    e.preventDefault();
+    const telephone = $("aTelephone").value.replace(/[^0-9+]/g, "");
+    const nom = $("aNom").value.trim();
+    const village = $("aVillage").value.trim();
+    if (telephone.length < 9 || telephone.length > 15) {
+      $("aMessage").textContent = "Numéro incorrect (exemple : 0970000000).";
+      return;
+    }
+    $("aEnvoyer").disabled = true;
+    $("aMessage").textContent = "Envoi en cours...";
+    try {
+      // La demande part sans le jeton du responsable
+      const r = await fetch(SERVEUR + "/rest/v1/demandes", {
+        method: "POST",
+        headers: { apikey: CLE, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ nom, telephone, village, accord: $("aAccord").checked })
+      });
+      if (!r.ok) throw new Error(r.status);
+      $("adhesion").reset();
+      $("aMessage").textContent = "Demande envoyée. La coordination va l'examiner.";
+    } catch (erreur) {
+      $("aMessage").textContent = "Demande non envoyée. Vérifie ta connexion Internet et réessaie.";
+    }
+    $("aEnvoyer").disabled = false;
+  });
+
+  // Responsable : se connecter, lire, accepter, refuser
+  function reconnecter(texte) {
+    jeton = null;
+    montrerAnnonces();
+    $("demandes").textContent = "";
+    $("connexion").hidden = false;
+    $("actualiser").hidden = true;
+    $("messageDemandes").textContent = texte;
+  }
+
+  async function chargerDemandes() {
+    try {
+      const r = await appel("/rest/v1/demandes?statut=eq.attente&order=cree_le", "GET");
+      if (r.status === 401) return reconnecter("Session terminée, reconnecte-toi.");
+      if (!r.ok) throw new Error(r.status);
+      const liste = await r.json();
+      $("messageDemandes").textContent = "Demandes en attente : " + liste.length;
+      $("demandes").textContent = "";
+      liste.forEach(d => {
+        const carte = document.createElement("div");
+        carte.className = "carte";
+        carte.textContent = d.nom + "\nTéléphone : " + d.telephone + "\nVillage : " + d.village;
+        const oui = document.createElement("button");
+        oui.textContent = "Accepter";
+        const non = document.createElement("button");
+        non.textContent = "Refuser";
+        non.className = "refuser";
+        oui.addEventListener("click", () => decider(d, "accepte", [oui, non]));
+        non.addEventListener("click", () => decider(d, "refuse", [oui, non]));
+        carte.append(oui, non);
+        $("demandes").appendChild(carte);
+      });
+    } catch (erreur) {
+      $("messageDemandes").textContent = "Impossible de lire les demandes. Vérifie Internet.";
+    }
+  }
+
+  async function decider(d, decision, boutons) {
+    boutons.forEach(b => b.disabled = true);
+    try {
+      const r = await appel("/rest/v1/demandes?id=eq." + d.id, "PATCH", { statut: decision });
+      if (r.status === 401) return reconnecter("Session terminée, reconnecte-toi.");
+      if (!r.ok) throw new Error(r.status);
+      if (decision === "accepte" && !membres.some(m => m.telephone.replace(/[^0-9+]/g, "") === d.telephone)) {
+        const dernier = Math.max(0, ...membres.map(m => Number(m.id.slice(3))));
+        const jour = new Date();
+        membres.push({
+          id: "UK-" + String(dernier + 1).padStart(4, "0"),
+          nom: d.nom, telephone: d.telephone, village: d.village, fonction: "Membre",
+          date: new Date(jour - jour.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
+          statut: "Actif"
+        });
+        garder();
+        afficher();
+      }
+      await chargerDemandes();
+    } catch (erreur) {
+      boutons.forEach(b => b.disabled = false);
+      $("messageDemandes").textContent = "Action non enregistrée. Vérifie Internet.";
+    }
+  }
+
+  $("connexion").addEventListener("submit", async e => {
+    e.preventDefault();
+    $("messageDemandes").textContent = "Connexion...";
+    try {
+      jeton = null;
+      const r = await appel("/auth/v1/token?grant_type=password", "POST",
+        { email: $("email").value.trim(), password: $("motDePasse").value });
+      if (!r.ok) {
+        $("messageDemandes").textContent = "E-mail ou mot de passe incorrect.";
+        return;
+      }
+      jeton = (await r.json()).access_token;
+      $("motDePasse").value = "";
+      $("connexion").hidden = true;
+      $("actualiser").hidden = false;
+      await chargerDemandes();
+      montrerAnnonces();
+    } catch (erreur) {
+      $("messageDemandes").textContent = "Pas de connexion Internet.";
+    }
+  });
+  $("actualiser").addEventListener("click", chargerDemandes);
+
+  // ---- Annonces ----
+  let annonces = JSON.parse(localStorage.getItem("annoncesUReport")) || [];
+
+  function montrerAnnonces() {
+    $("annonces").textContent = annonces.length ? "" : "Aucune annonce pour le moment.";
+    annonces.forEach(a => {
+      const carte = document.createElement("div");
+      carte.className = "carte";
+      carte.textContent = a.titre + "\n" + new Date(a.cree_le).toLocaleDateString("fr-FR") + "\n\n" + a.texte;
+      if (jeton) {
+        const b = document.createElement("button");
+        b.textContent = "Effacer";
+        b.className = "refuser";
+        b.addEventListener("click", async () => {
+          if (b.textContent === "Effacer") { b.textContent = "Appuie encore pour confirmer"; return; }
+          try {
+            const r = await appel("/rest/v1/annonces?id=eq." + a.id, "DELETE");
+            if (r.status === 401) return reconnecter("Session terminée, reconnecte-toi.");
+            if (!r.ok) throw new Error(r.status);
+            await chargerAnnonces();
+          } catch (erreur) { b.textContent = "Échec, réessaie"; }
+        });
+        carte.appendChild(b);
+      }
+      $("annonces").appendChild(carte);
+    });
+  }
+
+  // Sans Internet, on garde les dernières annonces reçues
+  async function chargerAnnonces() {
+    try {
+      const r = await fetch(SERVEUR + "/rest/v1/annonces?order=cree_le.desc&limit=20", { headers: { apikey: CLE } });
+      if (r.ok) {
+        annonces = await r.json();
+        localStorage.setItem("annoncesUReport", JSON.stringify(annonces));
+      }
+    } catch (erreur) {}
+    montrerAnnonces();
+  }
+
+  $("publier").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!jeton) { $("messageAnnonce").textContent = "Connecte-toi d'abord dans « Demandes d'adhésion »."; return; }
+    try {
+      const r = await appel("/rest/v1/annonces", "POST",
+        { titre: $("titreAnnonce").value.trim(), texte: $("texteAnnonce").value.trim() });
+      if (r.status === 401) return reconnecter("Session terminée, reconnecte-toi.");
+      if (!r.ok) throw new Error(r.status);
+      $("publier").reset();
+      $("messageAnnonce").textContent = "Annonce publiée.";
+      await chargerAnnonces();
+    } catch (erreur) {
+      $("messageAnnonce").textContent = "Annonce non publiée. Vérifie Internet et le texte.";
+    }
+  });
+
+  montrerAnnonces();
+  chargerAnnonces();
+</script>
+</body>
+</html>
