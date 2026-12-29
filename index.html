@@ -34,6 +34,8 @@
 
 <div id="accueil" hidden>
   <img src="logo.png" alt="U-Report Katana">
+  <h2>ANNONCES ET PROGRAMME</h2>
+  <div id="annonces"></div>
   <h2>BIENVENUE CHEZ U-REPORT KATANA !</h2>
   <p>Cher ami, chère amie, merci d'avoir ouvert notre application. Que tu sois déjà membre ou que tu nous découvres, tu es à ta place ici. Ta voix compte, tes idées comptent, et ton engagement peut changer des choses autour de toi.</p>
   <h2>QUI SOMMES-NOUS ?</h2>
@@ -45,8 +47,8 @@
   <h2>NOS VALEURS</h2>
   <ul><li><b>Respect :</b> chaque personne mérite d'être écoutée.</li><li><b>Solidarité :</b> ensemble, nous allons plus loin.</li><li><b>Vérité :</b> nous ne partageons que des informations vérifiées.</li><li><b>Inclusion :</b> filles et garçons ont leur place.</li><li><b>Confidentialité :</b> les données de nos membres sont protégées.</li><li><b>Engagement :</b> chacun agit selon ses capacités.</li></ul>
   <h2>DANS L'APPLICATION</h2>
-  <p>Tu trouveras la présentation de notre communauté, nos séances, nos activités, nos photos et nos vidéos. Les membres acceptés ont aussi accès aux annonces et au programme.</p>
-  <p class="bientot">Bientôt disponible : les photos, les vidéos et les annonces.</p>
+  <p>Tu trouveras la présentation de notre communauté, nos séances, nos activités, nos photos et nos vidéos. Les annonces et le programme sont visibles par tous.</p>
+  <p class="bientot">Bientôt disponible : les photos et les vidéos.</p>
   <h2>POURQUOI NOUS REJOINDRE ?</h2>
   <p>Pour participer aux sensibilisations, apprendre à prendre la parole, rencontrer d'autres jeunes, proposer des idées et servir ta communauté. Tu n'as pas besoin de tout savoir pour commencer. La volonté d'apprendre suffit.</p>
   <h2>COMMENT NOUS REJOINDRE ?</h2>
@@ -78,6 +80,7 @@
 
 <div id="gestion" hidden>
 <h1>U-REPORT KATANA</h1>
+<section><button type="button" id="retour">Retour à l'accueil</button></section>
 
 <form id="ecranPin">
   <label for="pin" id="titrePin">Code PIN</label>
@@ -88,6 +91,19 @@
 
 <div id="application" hidden>
   <section><p class="message" id="total"></p></section>
+
+  <section>
+    <h2>Publier une annonce</h2>
+    <p>Connecte-toi d'abord plus bas, dans « Demandes d'adhésion ». Une annonce est publique : pas de numéros ni d'informations privées.</p>
+    <form id="publier" style="padding:0">
+      <label for="titreAnnonce">Titre</label>
+      <input type="text" id="titreAnnonce" minlength="2" maxlength="100" required>
+      <label for="texteAnnonce">Texte</label>
+      <textarea id="texteAnnonce" rows="5" minlength="2" maxlength="2000" required></textarea>
+      <button type="submit">Publier</button>
+      <p class="message" id="messageAnnonce"></p>
+    </form>
+  </section>
 
   <section>
     <h2>Demandes d'adhésion</h2>
@@ -154,6 +170,12 @@
   $("continuer").addEventListener("click", () => {
     $("accueil").hidden = true;
     $("gestion").hidden = false;
+    window.scrollTo(0, 0);
+  });
+
+  $("retour").addEventListener("click", () => {
+    $("gestion").hidden = true;
+    $("accueil").hidden = false;
     window.scrollTo(0, 0);
   });
 
@@ -310,6 +332,7 @@
   // Responsable : se connecter, lire, accepter, refuser
   function reconnecter(texte) {
     jeton = null;
+    montrerAnnonces();
     $("demandes").textContent = "";
     $("connexion").hidden = false;
     $("actualiser").hidden = true;
@@ -384,11 +407,71 @@
       $("connexion").hidden = true;
       $("actualiser").hidden = false;
       await chargerDemandes();
+      montrerAnnonces();
     } catch (erreur) {
       $("messageDemandes").textContent = "Pas de connexion Internet.";
     }
   });
   $("actualiser").addEventListener("click", chargerDemandes);
+
+  // ---- Annonces ----
+  let annonces = JSON.parse(localStorage.getItem("annoncesUReport")) || [];
+
+  function montrerAnnonces() {
+    $("annonces").textContent = annonces.length ? "" : "Aucune annonce pour le moment.";
+    annonces.forEach(a => {
+      const carte = document.createElement("div");
+      carte.className = "carte";
+      carte.textContent = a.titre + "\n" + new Date(a.cree_le).toLocaleDateString("fr-FR") + "\n\n" + a.texte;
+      if (jeton) {
+        const b = document.createElement("button");
+        b.textContent = "Effacer";
+        b.className = "refuser";
+        b.addEventListener("click", async () => {
+          if (b.textContent === "Effacer") { b.textContent = "Appuie encore pour confirmer"; return; }
+          try {
+            const r = await appel("/rest/v1/annonces?id=eq." + a.id, "DELETE");
+            if (r.status === 401) return reconnecter("Session terminée, reconnecte-toi.");
+            if (!r.ok) throw new Error(r.status);
+            await chargerAnnonces();
+          } catch (erreur) { b.textContent = "Échec, réessaie"; }
+        });
+        carte.appendChild(b);
+      }
+      $("annonces").appendChild(carte);
+    });
+  }
+
+  // Sans Internet, on garde les dernières annonces reçues
+  async function chargerAnnonces() {
+    try {
+      const r = await fetch(SERVEUR + "/rest/v1/annonces?order=cree_le.desc&limit=20", { headers: { apikey: CLE } });
+      if (r.ok) {
+        annonces = await r.json();
+        localStorage.setItem("annoncesUReport", JSON.stringify(annonces));
+      }
+    } catch (erreur) {}
+    montrerAnnonces();
+  }
+
+  $("publier").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!jeton) { $("messageAnnonce").textContent = "Connecte-toi d'abord dans « Demandes d'adhésion »."; return; }
+    try {
+      const r = await appel("/rest/v1/annonces", "POST",
+        { titre: $("titreAnnonce").value.trim(), texte: $("texteAnnonce").value.trim() });
+      if (r.status === 401) return reconnecter("Session terminée, reconnecte-toi.");
+      if (!r.ok) throw new Error(r.status);
+      $("publier").reset();
+      $("messageAnnonce").textContent = "Annonce publiée.";
+      await chargerAnnonces();
+    } catch (erreur) {
+      $("messageAnnonce").textContent = "Annonce non publiée. Vérifie Internet et le texte.";
+    }
+  });
+
+  montrerAnnonces();
+  chargerAnnonces();
 </script>
 </body>
 </html>
