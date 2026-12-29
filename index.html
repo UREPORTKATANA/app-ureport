@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>U-REPORT KATANA</title>
-  <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 <style>
   body { margin: 0; font-family: sans-serif; background: #f2f4f7; color: #333; }
@@ -15,9 +15,49 @@
   button { background: #0077c8; color: white; border: none; border-radius: 8px; }
   .carte, #rapport { background: white; border-left: 5px solid #0077c8; border-radius: 8px; padding: 15px; margin-top: 10px; white-space: pre-line; }
   .message { font-weight: bold; }
+  [hidden] { display: none !important; }
+  #splash { position: fixed; inset: 0; background: white; display: flex; align-items: center; justify-content: center; }
+  #splash img { width: 80%; max-width: 360px; }
+  #accueil { background: white; padding: 20px; line-height: 1.5; }
+  #accueil img { display: block; width: 55%; max-width: 220px; margin: 0 auto; }
+  #accueil h2 { color: #0077c8; font-size: 18px; margin-top: 24px; }
+  .bientot { background: #fff4d6; padding: 12px; border-radius: 8px; }
 </style>
 </head>
 <body>
+<div id="splash"><img src="logo.png" alt="U-Report Katana"></div>
+
+<div id="accueil" hidden>
+  <img src="logo.png" alt="U-Report Katana">
+  <h2>BIENVENUE CHEZ U-REPORT KATANA !</h2>
+  <p>Cher ami, chère amie, merci d'avoir ouvert notre application. Que tu sois déjà membre ou que tu nous découvres, tu es à ta place ici. Ta voix compte, tes idées comptent, et ton engagement peut changer des choses autour de toi.</p>
+  <h2>QUI SOMMES-NOUS ?</h2>
+  <p>U-Report Katana est une communauté de jeunes engagés, à Katana, dans le territoire de Kabare, au Sud-Kivu, en République démocratique du Congo. Nous nous inscrivons dans U-Report, la plateforme de participation des jeunes créée par l'UNICEF, qui leur permet de donner leur avis et d'agir dans leur communauté.</p>
+  <h2>NOTRE MISSION</h2>
+  <p>Informer, mobiliser et donner la parole aux jeunes. Une information juste peut protéger une famille. Une rumeur peut la mettre en danger. C'est pourquoi nous allons vers la population, nous écoutons, nous expliquons et nous encourageons chacun à vérifier avant de partager.</p>
+  <h2>CE QUE NOUS FAISONS</h2>
+  <ul><li><b>Santé :</b> sensibilisation contre le choléra, Ebola et la poliomyélite, et mobilisation pour la vaccination.</li><li><b>Protection :</b> prévention de l'exploitation et des abus sexuels (PSEA).</li><li><b>Mobilisation des jeunes :</b> rencontres, échanges et actions sur le terrain.</li><li><b>Lutte contre la désinformation :</b> partage d'informations fiables, surtout sur la santé.</li><li><b>Partenariats :</b> nous collaborons avec l'UNICEF et la REMeD.</li></ul>
+  <h2>NOS VALEURS</h2>
+  <ul><li><b>Respect :</b> chaque personne mérite d'être écoutée.</li><li><b>Solidarité :</b> ensemble, nous allons plus loin.</li><li><b>Vérité :</b> nous ne partageons que des informations vérifiées.</li><li><b>Inclusion :</b> filles et garçons ont leur place.</li><li><b>Confidentialité :</b> les données de nos membres sont protégées.</li><li><b>Engagement :</b> chacun agit selon ses capacités.</li></ul>
+  <h2>DANS L'APPLICATION</h2>
+  <p>Tu trouveras la présentation de notre communauté, nos séances, nos activités, nos photos et nos vidéos. Les membres acceptés ont aussi accès aux annonces et au programme.</p>
+  <p class="bientot">Bientôt disponible : la demande d'adhésion en ligne, les photos, les vidéos et les annonces.</p>
+  <h2>POURQUOI NOUS REJOINDRE ?</h2>
+  <p>Pour participer aux sensibilisations, apprendre à prendre la parole, rencontrer d'autres jeunes, proposer des idées et servir ta communauté. Tu n'as pas besoin de tout savoir pour commencer. La volonté d'apprendre suffit.</p>
+  <h2>COMMENT NOUS REJOINDRE ?</h2>
+  <p><b>Étape 1 : deviens U-Reporter.</b> Écris <b>GO</b> et envoie-le par SMS au <b>101</b>, puis réponds aux questions que tu reçois.</p>
+  <p><b>Étape 2 : rejoins U-Report Katana.</b> Reviens dans l'application et remplis le formulaire de la communauté.</p>
+  <p><b>Étape 3 : attends la validation.</b> La coordination examinera ta demande. Les moins de 18 ans ont besoin de l'accord d'un parent ou tuteur.</p>
+  <h2>TA SÉCURITÉ</h2>
+  <p>Ne donne ton mot de passe à personne. Si quelque chose te met mal à l'aise, ou si tu es témoin d'un abus, parles-en à une personne de confiance ou à la coordination. Tu seras écouté avec respect.</p>
+  <h2>NOTRE ENGAGEMENT ENVERS TOI</h2>
+  <p>Tes informations personnelles ne seront pas rendues publiques et ne serviront qu'à la vie de la communauté. Tu peux demander à les corriger ou à les supprimer.</p>
+  <h2>ENSEMBLE, FAISONS ENTENDRE NOTRE VOIX !</h2>
+  <p>Chaque geste compte. Bienvenue dans la famille <b>U-Report Katana</b> ! 💙</p>
+  <button type="button" id="continuer">Espace coordination</button>
+</div>
+
+<div id="gestion" hidden>
 <h1>U-REPORT KATANA</h1>
 
 <form id="ecranPin">
@@ -67,6 +107,7 @@
     <p class="message" id="messageSauvegarde"></p>
   </section>
 </div>
+</div>
 
 <script>
   const $ = id => document.getElementById(id);
@@ -74,6 +115,14 @@
   let membres = JSON.parse(localStorage.getItem("membresUReport")) || [];
   let idEnModification = null;
   let restaurationConfirmee = false;
+
+  // Logo pendant 2,5 secondes, puis la page de bienvenue
+  setTimeout(() => { $("splash").hidden = true; $("accueil").hidden = false; }, 2500);
+  $("continuer").addEventListener("click", () => {
+    $("accueil").hidden = true;
+    $("gestion").hidden = false;
+    window.scrollTo(0, 0);
+  });
 
   // Code PIN
   if (!localStorage.getItem("pinUReport")) {
