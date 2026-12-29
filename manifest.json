@@ -1,0 +1,11 @@
+{
+  "name": "U-REPORT KATANA",
+  "short_name": "U-Report Katana",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f4f7",
+  "theme_color": "#0077c8",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
