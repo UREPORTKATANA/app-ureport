@@ -66,6 +66,10 @@
   <form id="adhesion">
     <label for="aNom">Nom complet</label>
     <input type="text" id="aNom" minlength="2" maxlength="100" required>
+    <label for="aSexe">Sexe</label>
+    <select id="aSexe" required><option value="">Choisir</option><option value="F">Féminin</option><option value="M">Masculin</option></select>
+    <label for="aAnnee">Année de naissance</label>
+    <input type="number" id="aAnnee" min="1920" max="2030" inputmode="numeric" placeholder="Exemple : 2004" required>
     <label for="aTelephone">Numéro de téléphone</label>
     <input type="tel" id="aTelephone" required>
     <label for="aVillage">Village</label>
@@ -122,6 +126,10 @@
   <form id="formulaire">
     <label for="nom">Nom complet</label>
     <input type="text" id="nom" required>
+    <label for="sexe">Sexe</label>
+    <select id="sexe" required><option value="">Choisir</option><option value="F">Féminin</option><option value="M">Masculin</option></select>
+    <label for="annee">Année de naissance</label>
+    <input type="number" id="annee" min="1920" max="2030" inputmode="numeric" placeholder="Exemple : 2004" required>
     <label for="telephone">Numéro de téléphone</label>
     <input type="tel" id="telephone" required>
     <label for="village">Village</label>
@@ -160,7 +168,10 @@
 
 <script>
   const $ = id => document.getElementById(id);
-  const champs = ["nom", "telephone", "village", "fonction", "date", "statut"];
+  const champsBase = ["nom", "telephone", "village", "fonction", "date", "statut"];
+  const champs = [...champsBase, "sexe", "annee"];
+  const age = a => a ? new Date().getFullYear() - Number(a) + " ans" : "non renseigné";
+  const sexeTexte = s => s === "F" ? "Féminin" : s === "M" ? "Masculin" : "non renseigné";
   let membres = JSON.parse(localStorage.getItem("membresUReport")) || [];
   let idEnModification = null;
   let restaurationConfirmee = false;
@@ -208,13 +219,13 @@
     resultats.forEach(m => {
       const carte = document.createElement("div");
       carte.className = "carte";
-      carte.textContent = m.id + " : " + m.nom + "\nTéléphone : " + m.telephone +
+      carte.textContent = m.id + " : " + m.nom + "\nSexe : " + sexeTexte(m.sexe) + "\nÂge : " + age(m.annee) + "\nTéléphone : " + m.telephone +
         "\nVillage : " + m.village + "\nFonction : " + m.fonction +
         "\nDate d'inscription : " + m.date + "\nStatut : " + m.statut;
       const b = document.createElement("button");
       b.textContent = "Modifier";
       b.addEventListener("click", () => {
-        champs.forEach(c => $(c).value = m[c]);
+        champs.forEach(c => $(c).value = m[c] || "");
         idEnModification = m.id;
         $("bouton").textContent = "Enregistrer les modifications";
         $("formulaire").scrollIntoView();
@@ -248,15 +259,25 @@
   function compter(champ) {
     const totaux = {};
     membres.forEach(m => {
-      const cle = m[champ].trim().toLowerCase();
+      const cle = (m[champ] || "non renseigné").trim().toLowerCase();
       totaux[cle] = (totaux[cle] || 0) + 1;
     });
     return Object.entries(totaux).map(([cle, n]) => "- " + cle + " : " + n).join("\n");
+  }
+  function compterAges() {
+    const t = { "moins de 18 ans": 0, "18 à 24 ans": 0, "25 à 35 ans": 0, "36 ans et plus": 0, "non renseigné": 0 };
+    membres.forEach(m => {
+      const n = new Date().getFullYear() - Number(m.annee);
+      t[!m.annee ? "non renseigné" : n < 18 ? "moins de 18 ans" : n <= 24 ? "18 à 24 ans" : n <= 35 ? "25 à 35 ans" : "36 ans et plus"]++;
+    });
+    return Object.entries(t).map(([cle, n]) => "- " + cle + " : " + n).join("\n");
   }
   $("boutonRapport").addEventListener("click", () => {
     $("rapport").textContent = "RAPPORT U-REPORT KATANA\nDate : " +
       new Date().toLocaleDateString("fr-FR") + "\nTotal : " + membres.length +
       "\n\nPar statut :\n" + compter("statut") +
+      "\n\nPar sexe (F/M) :\n" + compter("sexe") +
+      "\n\nPar âge :\n" + compterAges() +
       "\n\nPar village :\n" + compter("village") +
       "\n\nPar fonction :\n" + compter("fonction");
   });
@@ -271,7 +292,7 @@
     try {
       const donnees = JSON.parse($("texte").value);
       const valide = Array.isArray(donnees) && donnees.every(m =>
-        ["id", ...champs].every(c => typeof m[c] === "string"));
+        ["id", ...champsBase].every(c => typeof m[c] === "string"));
       if (!valide) throw new Error();
       if (!restaurationConfirmee) {
         restaurationConfirmee = true;
@@ -318,7 +339,8 @@
       const r = await fetch(SERVEUR + "/rest/v1/demandes", {
         method: "POST",
         headers: { apikey: CLE, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ nom, telephone, village, accord: $("aAccord").checked })
+        body: JSON.stringify({ nom, telephone, village, accord: $("aAccord").checked,
+          sexe: $("aSexe").value, annee: Number($("aAnnee").value) })
       });
       if (!r.ok) throw new Error(r.status);
       $("adhesion").reset();
@@ -350,7 +372,7 @@
       liste.forEach(d => {
         const carte = document.createElement("div");
         carte.className = "carte";
-        carte.textContent = d.nom + "\nTéléphone : " + d.telephone + "\nVillage : " + d.village;
+        carte.textContent = d.nom + "\nSexe : " + sexeTexte(d.sexe) + "\nÂge : " + age(d.annee) + "\nTéléphone : " + d.telephone + "\nVillage : " + d.village;
         const oui = document.createElement("button");
         oui.textContent = "Accepter";
         const non = document.createElement("button");
@@ -377,7 +399,7 @@
         const jour = new Date();
         membres.push({
           id: "UK-" + String(dernier + 1).padStart(4, "0"),
-          nom: d.nom, telephone: d.telephone, village: d.village, fonction: "Membre",
+          nom: d.nom, sexe: d.sexe || "", annee: d.annee ? String(d.annee) : "", telephone: d.telephone, village: d.village, fonction: "Membre",
           date: new Date(jour - jour.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
           statut: "Actif"
         });
