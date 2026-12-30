@@ -158,7 +158,12 @@
   </section>
 
   <section>
-    <h2>Sauvegarde</h2>
+    <h2>Sauvegarde en ligne (privée)</h2>
+    <p>Connecte-toi d'abord dans « Demandes d'adhésion ».</p>
+    <button type="button" id="enLigne">Sauvegarder la liste en ligne</button>
+    <button type="button" id="recuperer">Récupérer la dernière sauvegarde</button>
+    <p class="message" id="messageLigne"></p>
+    <h2>Sauvegarde en texte</h2>
     <button type="button" id="sauvegarder">Créer la sauvegarde</button>
     <textarea id="texte" rows="5" placeholder="La sauvegarde apparaît ici"></textarea>
     <button type="button" id="restaurer">Restaurer depuis ce texte</button>
@@ -436,6 +441,45 @@
     }
   });
   $("actualiser").addEventListener("click", chargerDemandes);
+
+  // ---- Sauvegarde en ligne ----
+  let recuperationConfirmee = false;
+  const dire = texte => $("messageLigne").textContent = texte;
+
+  $("enLigne").addEventListener("click", async () => {
+    recuperationConfirmee = false;
+    if (!jeton) return dire("Connecte-toi d'abord dans « Demandes d'adhésion ».");
+    if (!membres.length) return dire("La liste est vide : rien à sauvegarder.");
+    dire("Envoi en cours...");
+    try {
+      const r = await appel("/rest/v1/sauvegardes", "POST", { donnees: membres });
+      if (r.status === 401) { reconnecter("Session terminée, reconnecte-toi."); return dire("Reconnecte-toi."); }
+      if (!r.ok) throw new Error(r.status);
+      dire("Sauvegarde réussie : " + membres.length + " membre(s).");
+    } catch (erreur) { dire("Sauvegarde non faite. Vérifie Internet."); }
+  });
+
+  $("recuperer").addEventListener("click", async () => {
+    if (!jeton) return dire("Connecte-toi d'abord dans « Demandes d'adhésion ».");
+    try {
+      const r = await appel("/rest/v1/sauvegardes?order=id.desc&limit=1", "GET");
+      if (r.status === 401) { reconnecter("Session terminée, reconnecte-toi."); return dire("Reconnecte-toi."); }
+      if (!r.ok) throw new Error(r.status);
+      const derniere = (await r.json())[0];
+      if (!derniere) return dire("Aucune sauvegarde en ligne.");
+      const quand = new Date(derniere.cree_le).toLocaleString("fr-FR");
+      if (!recuperationConfirmee) {
+        recuperationConfirmee = true;
+        return dire("Sauvegarde du " + quand + " (" + derniere.donnees.length + " membres). Elle remplacera la liste actuelle (" +
+          membres.length + "). Appuie encore pour confirmer.");
+      }
+      membres = derniere.donnees;
+      garder();
+      afficher();
+      recuperationConfirmee = false;
+      dire("Liste récupérée.");
+    } catch (erreur) { dire("Impossible de récupérer. Vérifie Internet."); }
+  });
 
   // ---- Annonces ----
   let annonces = JSON.parse(localStorage.getItem("annoncesUReport")) || [];
