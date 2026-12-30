@@ -66,6 +66,20 @@
   .i-retour { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M11%205l-7%207%207%207M4%2012h16%27/%3E%3C/svg%3E"); }
   .i-actualiser { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M20%2012a8%208%200%2011-2.5-5.8M20%203v5h-5%27/%3E%3C/svg%3E"); }
   .i-telecharger { --i: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%204v11M7%2011l5%205%205-5M5%2020h14%27/%3E%3C/svg%3E"); }
+  #barre { background: linear-gradient(90deg, #0077c8, #6a3fb5); }
+  #menu .i-accueil::before { color: #0077c8; } #menu .i-annonce::before { color: #b45309; } #menu .i-adhesion::before { color: #2e7d32; }
+  #menu .i-info::before { color: #6a3fb5; } #menu .i-cadenas::before { color: #c2185b; } #menu .i-membres::before { color: #00796b; }
+  #menu .i-rapport::before { color: #3949ab; } #menu .i-nuage::before { color: #0288d1; }
+  #aEnvoyer, #bouton { background: #2e7d32; }
+  #publier button { background: #b45309; }
+  #continuer, #ecranPin button, #connexion button { background: #c2185b; }
+  #boutonRapport { background: #3949ab; }
+  #enLigne, #sauvegarder { background: #00796b; }
+  #recuperer, #restaurer { background: #6a3fb5; }
+  #actualiser, #retour { background: #455a64; }
+  .carte .i-ok, .carte .oui { background: #2e7d32; }
+  .carte:nth-child(3n+2) { border-left-color: #2e7d32; } .carte:nth-child(3n) { border-left-color: #b45309; }
+  .refuser, .carte .refuser { background: #b3261e; }
 </style>
 </head>
 <body>
@@ -239,6 +253,13 @@
     $("gestion").hidden = true;
     $("accueil").hidden = false;
     window.scrollTo(0, 0);
+  });
+
+  const couleurs = ["#0077c8", "#2e7d32", "#b45309", "#6a3fb5", "#00796b", "#c2185b"];
+  document.querySelectorAll("h2").forEach((t, n) => {
+    t.style.color = couleurs[n % couleurs.length];
+    t.style.borderBottom = "3px solid " + couleurs[n % couleurs.length];
+    t.style.paddingBottom = "4px";
   });
 
   // ---- Barre du haut et menu ----
@@ -463,7 +484,7 @@
         carte.className = "carte";
         carte.textContent = d.nom + "\nSexe : " + sexeTexte(d.sexe) + "\nÂge : " + age(d.annee) + "\nTéléphone : " + d.telephone + "\nVillage : " + d.village;
         const oui = document.createElement("button");
-        oui.textContent = "Accepter";
+        oui.textContent = "Accepter"; oui.className = "oui";
         const non = document.createElement("button");
         non.textContent = "Refuser";
         non.className = "refuser";
